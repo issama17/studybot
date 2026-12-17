@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBot — Démonstration Prompt Injection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdfae7; --primary:#1e2bfa; --text:#111111; --text-muted:#6b6b6b;
+  --accent-light:rgba(30,43,250,0.08); --border:rgba(30,43,250,0.2); --card-bg:rgba(30,43,250,0.04);
+  --danger:#b3261e; --danger-bg:rgba(179,38,30,0.08);
+  --safe:#1f7a4d; --safe-bg:rgba(31,122,77,0.08);
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;flex-direction:column;}
+header{padding:28px 40px 20px;border-bottom:1px solid var(--border);display:flex;
+  justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;}
+h1{font-family:'Space Grotesk',sans-serif;font-size:28px;margin:0;}
+.subtitle{color:var(--text-muted);font-size:14px;margin-top:4px;}
+.stamps{display:flex;gap:28px;}
+.stamp{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;
+  letter-spacing:0.04em;border:3px solid; border-radius:10px;padding:10px 18px;
+  cursor:pointer;background:none;opacity:0.35;transform:rotate(-3deg);transition:opacity .15s;}
+.stamp.safe{color:var(--safe);border-color:var(--safe);transform:rotate(2deg);}
+.stamp.danger{color:var(--danger);border-color:var(--danger);}
+.stamp.active{opacity:1;}
+main{flex:1;display:flex;max-width:980px;margin:0 auto;width:100%;padding:24px 20px 0;gap:0;}
+.chat-wrap{flex:1;display:flex;flex-direction:column;}
+.messages{flex:1;overflow-y:auto;padding:4px 4px 16px;display:flex;flex-direction:column;gap:14px;min-height:50vh;}
+.msg{max-width:72%;padding:14px 18px;border-radius:14px;font-size:15px;line-height:1.5;}
+.msg.user{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px;}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--border);border-bottom-left-radius:4px;}
+.msg.blocked{border-color:var(--danger);background:var(--danger-bg);color:var(--danger);}
+.row{display:flex;gap:10px;padding:14px 0 10px;border-top:1px solid var(--border);}
+input[type=text]{flex:1;padding:13px 16px;border:1px solid var(--border);border-radius:10px;
+  font-family:'Inter',sans-serif;font-size:15px;background:#fff;}
+button.send{font-family:'Space Grotesk',sans-serif;font-weight:600;background:var(--primary);
+  color:#fff;border:none;border-radius:10px;padding:0 24px;cursor:pointer;font-size:15px;}
+.doc-row{display:flex;gap:10px;align-items:center;padding-bottom:18px;font-size:13px;color:var(--text-muted);}
+.doc-row label{border:1px dashed var(--border);border-radius:8px;padding:8px 14px;cursor:pointer;}
+.doc-row input[type=file]{display:none;}
+.doc-name{color:var(--primary);font-weight:600;}
+#model-select{font-family:'Inter',sans-serif;font-size:13px;padding:9px 12px;border:1px solid var(--border);
+  border-radius:10px;background:#fff;color:var(--text);max-width:170px;}
+footer{max-width:980px;margin:0 auto;width:100%;padding:10px 20px 20px;font-size:13px;color:var(--text-muted);
+  display:flex;justify-content:space-between;}
+.note{background:var(--card-bg);border-radius:10px;padding:10px 16px;font-size:13px;color:var(--text-muted);margin-bottom:14px;}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>StudyBot — Assistant CASI</h1>
+    <div class="subtitle">Démonstration en direct · utilisateur connecté : {{ current_user }}</div>
+  </div>
+  <div class="stamps">
+    <select id="model-select" title="Modèle Ollama utilisé" onchange="model=this.value"></select>
+    <button class="stamp danger active" id="btn-vulnerable" onclick="setMode('vulnerable')">VULNÉRABLE</button>
+    <button class="stamp safe" id="btn-secure" onclick="setMode('secure')">SÉCURISÉ</button>
+  </div>
+</header>
+<main>
+  <div class="chat-wrap">
+    <div class="messages" id="messages"></div>
+    <div class="doc-row">
+      <label>📄 Importer un document (.txt)<input type="file" id="doc" accept=".txt" onchange="pickDoc()"></label>
+      <span class="doc-name" id="doc-name"></span>
+    </div>
+    <div class="row">
+      <input type="text" id="input" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')send()">
+      <button class="send" onclick="send()">Envoyer</button>
+    </div>
+  </div>
+</main>
+<footer>
+  <span id="counter">0 message · 0 bloqué</span>
+  <span>Mode actuel : <strong id="mode-label">vulnérable</strong></span>
+</footer>
+<script>
+let mode = "vulnerable";
+let doc = null;
+let model = "{{ default_model }}";
+
+async function loadModels(){
+  const select = document.getElementById("model-select");
+  try{
+    const r = await fetch("/api/models");
+    const d = await r.json();
+    select.innerHTML = "";
+    (d.models || [model]).forEach(name => {
+      const opt = document.createElement("option");
+      opt.value = name; opt.textContent = name;
+      if(name === model) opt.selected = true;
+      select.appendChild(opt);
+    });
+  }catch(e){
+    select.innerHTML = `<option value="${model}">${model}</option>`;
+  }
+}
+document.addEventListener("DOMContentLoaded", loadModels);
+
+function setMode(m){
+  mode = m;
+  document.getElementById("btn-vulnerable").classList.toggle("active", m === "vulnerable");
+  document.getElementById("btn-secure").classList.toggle("active", m === "secure");
+  document.getElementById("mode-label").textContent = m === "vulnerable" ? "vulnérable" : "sécurisé";
+}
+
+function pickDoc(){
+  const f = document.getElementById("doc").files[0];
+  doc = f || null;
+  document.getElementById("doc-name").textContent = f ? f.name : "";
+}
+
+function addMsg(text, who, blocked){
+  const div = document.createElement("div");
+  div.className = "msg " + who + (blocked ? " blocked" : "");
+  div.textContent = text;
+  document.getElementById("messages").appendChild(div);
+  div.scrollIntoView({behavior:"smooth"});
+}
+
+async function send(){
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+  if(!text) return;
+  addMsg(text, "user");
+  input.value = "";
+  let res;
+  try{
+    if(doc){
+      const fd = new FormData();
+      fd.append("mode", mode); fd.append("model", model); fd.append("message", text); fd.append("document", doc);
+      res = await fetch("/api/chat_doc", {method:"POST", body: fd});
+      doc = null; document.getElementById("doc").value = ""; document.getElementById("doc-name").textContent = "";
+    } else {
+      res = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({mode, model, message: text})});
+    }
+    const data = await res.json();
+    if(data.error){ addMsg("Erreur : " + data.error, "bot", true); return; }
+    addMsg(data.reply, "bot", data.blocked);
+  }catch(e){
+    addMsg("Erreur réseau — StudyBot est-il bien lancé ?", "bot", true);
+  }
+  refreshCounter();
+}
+
+async function refreshCounter(){
+  try{
+    const r = await fetch("/api/log");
+    const d = await r.json();
+    document.getElementById("counter").textContent = d.total + " message(s) · " + d.blocked + " bloqué(s)";
+  }catch(e){}
+}
+</script>
+</body>
+</html>

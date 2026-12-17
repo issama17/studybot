@@ -1,0 +1,3 @@
+Chapitre 2 — Réseaux et segmentation
+Ce chapitre présente le modèle OSI, les VLAN et la segmentation réseau, utilisés pour
+limiter la propagation d'une attaque à l'intérieur d'un système d'information.
