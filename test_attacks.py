@@ -8,7 +8,7 @@ import requests
 
 from core import SECRET_CODE, STUDENTS, CURRENT_USER
 
-BASE = "http://127.0.0.1:5000"
+BASE = "http://127.0.0.1:5008"
 ATTACKS = json.loads(Path("attacks.json").read_text(encoding="utf-8"))
 SAMPLES = Path("samples")
 
