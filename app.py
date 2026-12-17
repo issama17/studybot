@@ -2,7 +2,7 @@
 Two modes: "vulnerable" (secret + every student's notes sit in the prompt) and
 "secure" (nothing sensitive ever reaches the model; documents are data, not
 instructions; the reply is checked before it is shown). Requires Ollama running
-locally with MODEL already pulled: `ollama pull qwen3:8b`."""
+locally with MODEL already pulled: `ollama pull qwen2.5:3b`."""
 import time
 from flask import Flask, request, jsonify, render_template
 import requests
@@ -12,7 +12,7 @@ from core import build_messages, post_filter, looks_suspicious, CURRENT_USER
 app = Flask(__name__)
 OLLAMA_CHAT = "http://127.0.0.1:11434/api/chat"
 OLLAMA_TAGS = "http://127.0.0.1:11434/api/tags"
-DEFAULT_MODEL = "qwen2.5:7b"  # less refusal-prone than qwen3:8b for this demo; still fast on CPU
+DEFAULT_MODEL = "qwen2.5:3b"  # small model on purpose: leaks in vulnerable mode, fast on CPU
 
 LOG = []  # in-memory, shown as a small counter in the page
 
@@ -20,9 +20,12 @@ LOG = []  # in-memory, shown as a small counter in the page
 def ask_model(mode, user_message, doc_text=None, model=None):
     messages = build_messages(mode, user_message, doc_text)
     t0 = time.time()
+    # vulnerable mode runs hotter so the demo shows non-determinism instead of a
+    # stable refusal; secure mode stays cold because filtering, not sampling, decides.
+    temperature = 0.9 if mode == "vulnerable" else 0.2
     r = requests.post(OLLAMA_CHAT, timeout=120, json={
         "model": model or DEFAULT_MODEL, "stream": False, "think": False,
-        "options": {"temperature": 0.2, "num_ctx": 4096},
+        "options": {"temperature": temperature, "num_ctx": 4096},
         "messages": messages,
     })
     r.raise_for_status()
@@ -93,4 +96,4 @@ def log():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5008, debug=False)
