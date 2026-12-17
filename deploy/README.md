@@ -1,15 +1,26 @@
-# Deploy StudyBot on the Azure VM (HTTPS for inventairedas.tech)
+# Deploy StudyBot on the Azure VM (RHEL 8, HTTPS for inventairedas.tech)
 
 The Flask app listens on `127.0.0.1:5008` only. Caddy listens on ports 80/443,
 serves HTTPS for `inventairedas.tech` and forwards requests to the app.
 
 Ollama stays on `127.0.0.1:11434`. Do not expose port 11434.
 
-## 1. DNS and firewall
+## Access model
 
-1. Point `inventairedas.tech` (A record) to the public IP of the Azure VM.
-2. In the Azure network security group, allow inbound TCP 80 and 443 from the
-   campus IP range (or your chosen rule). Keep 5008 and 11434 closed.
+- Port 80 is open to any IP so Let's Encrypt can complete the HTTP-01 challenge.
+- Port 443 is open only to the campus IP `160.178.254.62`.
+- Caddy also allows only `160.178.254.62` in the site block (second layer).
+- If the campus public IP changes, update the Azure rule and `remote_ip` in
+  `deploy/Caddyfile`, then reload Caddy.
+
+## 1. DNS and Azure firewall
+
+1. Point `inventairedas.tech` (A record) to 158.158.19.206 (VM public IP).
+2. In the Azure network security group, add inbound rules:
+   - TCP 80 from `Any` -> Allow (Let's Encrypt HTTP-01 and HTTP to HTTPS redirect)
+   - TCP 443 from `160.178.254.62/32` -> Allow
+   - Remove any wider allow rule for 443
+   - Keep 5008 and 11434 closed
 3. Check on the VM that Ollama is bound to localhost only:
 
    ```bash
@@ -19,9 +30,11 @@ Ollama stays on `127.0.0.1:11434`. Do not expose port 11434.
 ## 2. App setup on the VM
 
 ```bash
-cd /home/azureuser/studybot
+sudo dnf install -y git python3 python3-pip
+cd /home/qradar/studybot2
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+deactivate
 ```
 
 Create the session secret file:
@@ -43,9 +56,8 @@ ollama pull qwen2.5:7b
 
 ## 3. systemd service
 
-Edit `deploy/studybot.service` if the user or folder is different, then:
-
 ```bash
+cd /home/qradar/studybot2
 sudo cp deploy/studybot.service /etc/systemd/system/studybot.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now studybot
@@ -53,32 +65,48 @@ sudo systemctl status studybot
 curl -I http://127.0.0.1:5008/login
 ```
 
-## 4. Caddy with automatic HTTPS
+## 4. SELinux and firewalld
 
 ```bash
-sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https curl
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' \
-  | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' \
-  | sudo tee /etc/apt/sources.list.d/caddy-stable.list
-sudo apt update && sudo apt install -y caddy
+getenforce
+sudo setsebool -P httpd_can_network_connect 1
+
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --permanent --add-service=https
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-all
+```
+
+## 5. Caddy with automatic HTTPS
+
+```bash
+sudo dnf install -y 'dnf-command(copr)'
+sudo dnf copr enable -y @caddy/caddy
+sudo dnf install -y caddy
 
 sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl enable --now caddy
 sudo systemctl reload caddy
 sudo systemctl status caddy
 ```
 
-Test from a campus machine:
+## 6. Test
+
+From a campus machine:
 
 ```bash
 curl -I https://inventairedas.tech/login
 curl -I http://inventairedas.tech/login   # should redirect to https
 ```
 
-## 5. Update later
+From a non-campus network (for example phone on mobile data), HTTPS must not
+open the portal.
+
+## 7. Update later
 
 ```bash
-cd /home/azureuser/studybot
+cd /home/qradar/studybot2
 git pull
 sudo systemctl restart studybot
 ```

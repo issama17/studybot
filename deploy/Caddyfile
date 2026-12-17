@@ -1,8 +1,21 @@
 # Caddyfile for StudyBot on inventairedas.tech
 # Caddy gets and renews the HTTPS certificate automatically.
-# DNS for the domain must point to the Azure VM IP, and ports 80 and 443 must be open.
+#
+# Access model:
+# - Port 80 is open to any IP in Azure so Let's Encrypt HTTP-01 can reach Caddy.
+# - Port 443 is open only to the campus IP in Azure.
+# - Caddy also checks the client IP, as a second layer.
+#
+# DNS for the domain must point to the Azure VM IP.
 
 inventairedas.tech {
+	# Use HTTP-01 on port 80 so Let's Encrypt does not need port 443 from outside.
+	tls {
+		issuer acme {
+			disable_tlsalpn_challenge
+		}
+	}
+
 	encode zstd gzip
 
 	# Limit request size (documents are capped at 50 kB in app.py anyway).
@@ -17,5 +30,12 @@ inventairedas.tech {
 		-Server
 	}
 
-	reverse_proxy 127.0.0.1:5008
+	# Campus public IP. Add more addresses on the same line if needed.
+	@campus remote_ip 160.178.254.62
+
+	handle @campus {
+		reverse_proxy 127.0.0.1:5008
+	}
+
+	respond "Access denied" 403
 }
