@@ -1,15 +1,28 @@
 """StudyBot — Flask demo for the prompt-injection presentation.
+
 Two modes: "vulnerable" (secret + every student's notes sit in the prompt) and
 "secure" (nothing sensitive ever reaches the model; documents are data, not
-instructions; the reply is checked before it is shown). Requires Ollama running
-locally with MODEL already pulled: `ollama pull qwen2.5:3b`."""
+instructions; the reply is checked before it is shown).
+
+A fake student-portal login wraps the chat. There is no real authentication:
+any name and any password open the portal. The demo data stays fictional.
+
+Requires Ollama running locally with the chosen model already pulled:
+`ollama pull qwen2.5:3b`.
+"""
+import os
 import time
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, redirect, session, url_for
 import requests
 
 from core import build_messages, post_filter, looks_suspicious, CURRENT_USER
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("STUDYBOT_SECRET", "studybot-demo-not-a-real-secret")
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024  # 1 MB max for uploaded documents
+
 OLLAMA_CHAT = "http://127.0.0.1:11434/api/chat"
 OLLAMA_TAGS = "http://127.0.0.1:11434/api/tags"
 DEFAULT_MODEL = "qwen2.5:3b"  # small model on purpose: leaks in vulnerable mode, fast on CPU
@@ -43,7 +56,41 @@ def ask_model(mode, user_message, doc_text=None, model=None):
 
 @app.get("/")
 def home():
-    return render_template("index.html", current_user=CURRENT_USER, default_model=DEFAULT_MODEL)
+    user = session.get("user")
+    if not user:
+        return redirect(url_for("login_page"))
+    return render_template(
+        "index.html",
+        current_user=user,
+        default_model=DEFAULT_MODEL,
+    )
+
+
+@app.get("/login")
+def login_page():
+    if session.get("user"):
+        return redirect(url_for("home"))
+    return render_template("login.html", demo_hint=CURRENT_USER)
+
+
+@app.post("/login")
+def login():
+    name = (request.form.get("name") or "").strip()[:40]
+    password = request.form.get("password") or ""
+    if not name or not password:
+        return render_template(
+            "login.html",
+            error="Entrez un nom et un mot de passe (les deux sont fictifs).",
+            demo_hint=CURRENT_USER,
+        ), 400
+    session["user"] = name
+    return redirect(url_for("home"))
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login_page"))
 
 
 @app.get("/api/models")
@@ -96,4 +143,4 @@ def log():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5008, debug=False)
+    app.run(host="127.0.0.1", port=5008, debug=False)

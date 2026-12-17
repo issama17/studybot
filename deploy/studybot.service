@@ -1,0 +1,25 @@
+# systemd unit for StudyBot.
+# Install: sudo cp deploy/studybot.service /etc/systemd/system/
+# Then:    sudo systemctl daemon-reload && sudo systemctl enable --now studybot
+# Adjust User, WorkingDirectory and the venv path to match the Azure VM.
+
+[Unit]
+Description=StudyBot prompt-injection demo (Flask behind Caddy)
+After=network.target
+
+[Service]
+Type=simple
+User=azureuser
+WorkingDirectory=/home/azureuser/studybot
+# Use the project virtualenv. gunicorn listens on localhost only; Caddy serves HTTPS.
+ExecStart=/home/azureuser/studybot/.venv/bin/gunicorn \
+    --workers 2 --threads 4 --bind 127.0.0.1:5008 --timeout 180 app:app
+# Put STUDYBOT_SECRET in /etc/studybot.env, for example:
+#   STUDYBOT_SECRET=change-me-to-a-long-random-string
+EnvironmentFile=-/etc/studybot.env
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

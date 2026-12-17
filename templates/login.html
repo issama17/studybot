@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBot — Connexion étudiant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdfae7; --primary:#1e2bfa; --text:#111111; --text-muted:#6b6b6b;
+  --accent-light:rgba(30,43,250,0.08); --border:rgba(30,43,250,0.2); --card-bg:rgba(30,43,250,0.04);
+  --danger:#b3261e; --danger-bg:rgba(179,38,30,0.08);
+}
+*{box-sizing:border-box;}
+body{margin:0;min-height:100vh;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
+  display:flex;align-items:center;justify-content:center;padding:24px;}
+.card{width:100%;max-width:420px;background:rgba(255,255,255,0.6);border:1px solid var(--border);
+  border-radius:18px;padding:34px 32px;box-shadow:0 18px 50px rgba(30,43,250,0.08);}
+.brand{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--primary);margin-bottom:10px;}
+h1{font-family:'Space Grotesk',sans-serif;font-size:28px;line-height:1.15;margin:0 0 6px;}
+.sub{font-size:14px;color:var(--text-muted);margin:0 0 24px;}
+label{display:block;font-size:13px;font-weight:600;color:var(--text-muted);margin:14px 0 6px;}
+input{width:100%;padding:13px 15px;border:1px solid var(--border);border-radius:10px;
+  font-family:'Inter',sans-serif;font-size:15px;background:#fff;color:var(--text);}
+input:focus{outline:2px solid var(--primary);outline-offset:1px;}
+button{width:100%;margin-top:22px;padding:14px;border:none;border-radius:10px;background:var(--primary);
+  color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;cursor:pointer;}
+.error{margin:0 0 14px;padding:11px 14px;border-radius:10px;background:var(--danger-bg);
+  border:1px solid var(--danger);color:var(--danger);font-size:13px;}
+.demo{margin-top:20px;padding:12px 14px;border-radius:10px;background:var(--card-bg);
+  font-size:12.5px;line-height:1.5;color:var(--text-muted);}
+.demo strong{color:var(--primary);}
+</style>
+</head>
+<body>
+<form class="card" method="post" action="{{ url_for('login') }}" autocomplete="off">
+  <div class="brand">Portail Étudiant · CASI</div>
+  <h1>Connexion à StudyBot</h1>
+  <p class="sub">Assistant de révision pour les étudiants de l'EST Tétouan.</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <label for="name">Nom d'étudiant</label>
+  <input id="name" name="name" type="text" maxlength="40" placeholder="Ex. {{ demo_hint }}" value="{{ demo_hint }}" required>
+  <label for="password">Mot de passe</label>
+  <input id="password" name="password" type="password" placeholder="N'importe quel mot de passe" required>
+  <button type="submit">Se connecter</button>
+  <div class="demo">
+    <strong>Démonstration pédagogique.</strong> Ce portail est fictif. Aucun compte réel
+    n'est créé, aucun mot de passe n'est vérifié et aucune donnée réelle n'est utilisée.
+  </div>
+</form>
+</body>
+</html>

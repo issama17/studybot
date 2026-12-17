@@ -1,0 +1,21 @@
+# Caddyfile for StudyBot on inventairedas.tech
+# Caddy gets and renews the HTTPS certificate automatically.
+# DNS for the domain must point to the Azure VM IP, and ports 80 and 443 must be open.
+
+inventairedas.tech {
+	encode zstd gzip
+
+	# Limit request size (documents are capped at 50 kB in app.py anyway).
+	request_body {
+		max_size 1MB
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:5008
+}

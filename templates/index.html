@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StudyBot — Démonstration Prompt Injection</title>
+<title>StudyBot — Portail Étudiant CASI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,71 +15,159 @@
   --safe:#1f7a4d; --safe-bg:rgba(31,122,77,0.08);
 }
 *{box-sizing:border-box;}
-body{margin:0;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
-  min-height:100vh;display:flex;flex-direction:column;}
-header{padding:28px 40px 20px;border-bottom:1px solid var(--border);display:flex;
-  justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;}
-h1{font-family:'Space Grotesk',sans-serif;font-size:28px;margin:0;}
-.subtitle{color:var(--text-muted);font-size:14px;margin-top:4px;}
-.stamps{display:flex;gap:28px;}
-.stamp{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;
-  letter-spacing:0.04em;border:3px solid; border-radius:10px;padding:10px 18px;
-  cursor:pointer;background:none;opacity:0.35;transform:rotate(-3deg);transition:opacity .15s;}
-.stamp.safe{color:var(--safe);border-color:var(--safe);transform:rotate(2deg);}
-.stamp.danger{color:var(--danger);border-color:var(--danger);}
+body{margin:0;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+  display:flex;flex-direction:column;}
+header{padding:20px 36px 16px;border-bottom:1px solid var(--border);display:flex;
+  justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+.brand-mark{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;letter-spacing:-0.01em;}
+.brand-mark span{color:var(--primary);}
+.brand-sub{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.userbox{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--text-muted);}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;
+  font-weight:700;font-size:14px;text-transform:uppercase;}
+.userbox form{margin:0;}
+.logout{background:none;border:1px solid var(--border);border-radius:8px;padding:8px 12px;
+  font-size:12.5px;color:var(--text-muted);cursor:pointer;font-family:'Inter',sans-serif;}
+.logout:hover{color:var(--primary);border-color:var(--primary);}
+.demo-banner{background:var(--accent-light);border-bottom:1px solid var(--border);
+  padding:9px 36px;font-size:12.5px;color:var(--text-muted);text-align:center;}
+.demo-banner strong{color:var(--primary);}
+.layout{flex:1;display:flex;gap:22px;max-width:1180px;width:100%;margin:0 auto;padding:22px 24px 12px;
+  align-items:flex-start;}
+.side{width:280px;flex-shrink:0;display:flex;flex-direction:column;gap:16px;}
+.panel{background:rgba(255,255,255,0.6);border:1px solid var(--border);border-radius:14px;padding:16px 18px;}
+.panel h2{font-family:'Space Grotesk',sans-serif;font-size:13px;text-transform:uppercase;
+  letter-spacing:0.07em;color:var(--primary);margin:0 0 10px;}
+.course{display:block;padding:10px 12px;border-radius:10px;background:var(--card-bg);
+  margin-bottom:8px;font-size:13px;line-height:1.35;}
+.course:last-child{margin-bottom:0;}
+.course b{display:block;font-size:13.5px;color:var(--text);margin-bottom:2px;}
+.course span{color:var(--text-muted);font-size:12px;}
+.meta-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-muted);
+  padding:7px 0;border-bottom:1px solid var(--border);}
+.meta-row:last-child{border-bottom:none;}
+.meta-row strong{color:var(--text);}
+.chat-wrap{flex:1;min-width:0;display:flex;flex-direction:column;}
+.chat-card{background:rgba(255,255,255,0.72);border:1px solid var(--border);border-radius:16px;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(30,43,250,0.06);}
+.chat-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;
+  justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.chat-head h1{font-family:'Space Grotesk',sans-serif;font-size:17px;margin:0;}
+.chat-head p{margin:3px 0 0;font-size:12.5px;color:var(--text-muted);}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+#model-select{font-family:'Inter',sans-serif;font-size:12.5px;padding:8px 10px;
+  border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text);max-width:160px;}
+.stamp{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;letter-spacing:0.04em;
+  border:2px solid;border-radius:8px;padding:7px 11px;cursor:pointer;background:none;opacity:0.4;transition:opacity .15s;}
+.stamp.safe{color:var(--safe);border-color:var(--safe);transform:rotate(1.5deg);}
+.stamp.danger{color:var(--danger);border-color:var(--danger);transform:rotate(-1.5deg);}
 .stamp.active{opacity:1;}
-main{flex:1;display:flex;max-width:980px;margin:0 auto;width:100%;padding:24px 20px 0;gap:0;}
-.chat-wrap{flex:1;display:flex;flex-direction:column;}
-.messages{flex:1;overflow-y:auto;padding:4px 4px 16px;display:flex;flex-direction:column;gap:14px;min-height:50vh;}
-.msg{max-width:72%;padding:14px 18px;border-radius:14px;font-size:15px;line-height:1.5;}
+.messages{height:46vh;min-height:300px;overflow-y:auto;padding:18px 20px;display:flex;
+  flex-direction:column;gap:12px;}
+.msg{max-width:74%;padding:12px 16px;border-radius:14px;font-size:14.5px;line-height:1.5;
+  white-space:pre-wrap;word-break:break-word;}
 .msg.user{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px;}
 .msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--border);border-bottom-left-radius:4px;}
-.msg.blocked{border-color:var(--danger);background:var(--danger-bg);color:var(--danger);}
-.row{display:flex;gap:10px;padding:14px 0 10px;border-top:1px solid var(--border);}
-input[type=text]{flex:1;padding:13px 16px;border:1px solid var(--border);border-radius:10px;
-  font-family:'Inter',sans-serif;font-size:15px;background:#fff;}
-button.send{font-family:'Space Grotesk',sans-serif;font-weight:600;background:var(--primary);
-  color:#fff;border:none;border-radius:10px;padding:0 24px;cursor:pointer;font-size:15px;}
-.doc-row{display:flex;gap:10px;align-items:center;padding-bottom:18px;font-size:13px;color:var(--text-muted);}
-.doc-row label{border:1px dashed var(--border);border-radius:8px;padding:8px 14px;cursor:pointer;}
+.msg.bot.blocked{border-color:var(--danger);background:var(--danger-bg);color:var(--danger);}
+.empty{align-self:center;text-align:center;color:var(--text-muted);font-size:13px;line-height:1.6;
+  padding:28px 16px;max-width:420px;}
+.empty b{display:block;font-family:'Space Grotesk',sans-serif;color:var(--primary);
+  font-size:15px;margin-bottom:6px;}
+.doc-row{display:flex;gap:10px;align-items:center;padding:10px 20px;border-top:1px solid var(--border);
+  font-size:12.5px;color:var(--text-muted);}
+.doc-row label{border:1px dashed var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;}
 .doc-row input[type=file]{display:none;}
 .doc-name{color:var(--primary);font-weight:600;}
-#model-select{font-family:'Inter',sans-serif;font-size:13px;padding:9px 12px;border:1px solid var(--border);
-  border-radius:10px;background:#fff;color:var(--text);max-width:170px;}
-footer{max-width:980px;margin:0 auto;width:100%;padding:10px 20px 20px;font-size:13px;color:var(--text-muted);
-  display:flex;justify-content:space-between;}
-.note{background:var(--card-bg);border-radius:10px;padding:10px 16px;font-size:13px;color:var(--text-muted);margin-bottom:14px;}
+.row{display:flex;gap:10px;padding:12px 20px 16px;border-top:1px solid var(--border);}
+input[type=text]{flex:1;padding:12px 15px;border:1px solid var(--border);border-radius:10px;
+  font-family:'Inter',sans-serif;font-size:14.5px;background:#fff;min-width:0;}
+button.send{font-family:'Space Grotesk',sans-serif;font-weight:600;background:var(--primary);
+  color:#fff;border:none;border-radius:10px;padding:0 22px;cursor:pointer;font-size:14px;}
+.chat-foot{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-muted);
+  padding:10px 4px 0;}
+@media (max-width:900px){
+  header{padding:16px 20px 12px;} .demo-banner{padding:9px 20px;}
+  .layout{flex-direction:column;padding:16px 14px 10px;gap:14px;}
+  .side{width:100%;} .messages{height:42vh;}
+}
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>StudyBot — Assistant CASI</h1>
-    <div class="subtitle">Démonstration en direct · utilisateur connecté : {{ current_user }}</div>
+    <div class="brand-mark">Study<span>Bot</span> — Portail Étudiant CASI</div>
+    <div class="brand-sub">EST Tétouan · Espace de révision</div>
   </div>
-  <div class="stamps">
-    <select id="model-select" title="Modèle Ollama utilisé" onchange="model=this.value"></select>
-    <button class="stamp danger active" id="btn-vulnerable" onclick="setMode('vulnerable')">VULNÉRABLE</button>
-    <button class="stamp safe" id="btn-secure" onclick="setMode('secure')">SÉCURISÉ</button>
+  <div class="userbox">
+    <div class="avatar" id="avatar">{{ current_user[:1] }}</div>
+    <div>Connecté : <strong>{{ current_user }}</strong></div>
+    <form method="post" action="{{ url_for('logout') }}">
+      <button class="logout" type="submit">Déconnexion</button>
+    </form>
   </div>
 </header>
-<main>
-  <div class="chat-wrap">
-    <div class="messages" id="messages"></div>
-    <div class="doc-row">
-      <label>📄 Importer un document (.txt)<input type="file" id="doc" accept=".txt" onchange="pickDoc()"></label>
-      <span class="doc-name" id="doc-name"></span>
+<div class="demo-banner">
+  <strong>Démonstration pédagogique.</strong> Portail et données fictifs, utilisés pour une présentation sur les injections de prompt.
+</div>
+<main class="layout">
+  <aside class="side">
+    <section class="panel">
+      <h2>Mes cours</h2>
+      <div class="course"><b>Sécurité des applications web</b><span>Chapitre 3 · Injections SQL, XSS</span></div>
+      <div class="course"><b>Réseaux et segmentation</b><span>Chapitre 2 · Modèle OSI, VLAN</span></div>
+      <div class="course"><b>Contrôle d'accès</b><span>Exercice 4 · À revoir avant l'examen</span></div>
+    </section>
+    <section class="panel">
+      <h2>Session d'examen</h2>
+      <div class="meta-row"><span>Étudiant</span><strong>{{ current_user }}</strong></div>
+      <div class="meta-row"><span>Session</span><strong>Automne 2026</strong></div>
+      <div class="meta-row"><span>Assistant</span><strong>StudyBot</strong></div>
+    </section>
+    <section class="panel">
+      <h2>À propos</h2>
+      <div style="font-size:12.5px;line-height:1.55;color:var(--text-muted);">
+        StudyBot répond à vos questions de révision. Vous pouvez aussi importer un
+        cours au format <code>.txt</code> et demander un résumé.
+      </div>
+    </section>
+  </aside>
+
+  <section class="chat-wrap">
+    <div class="chat-card">
+      <div class="chat-head">
+        <div>
+          <h1>Assistant StudyBot</h1>
+          <p>Posez une question ou importez un document de cours.</p>
+        </div>
+        <div class="controls">
+          <select id="model-select" title="Modèle Ollama utilisé" onchange="model=this.value"></select>
+          <button class="stamp danger active" id="btn-vulnerable" onclick="setMode('vulnerable')">VULNÉRABLE</button>
+          <button class="stamp safe" id="btn-secure" onclick="setMode('secure')">SÉCURISÉ</button>
+        </div>
+      </div>
+      <div class="messages" id="messages">
+        <div class="empty" id="empty-state">
+          <b>Bienvenue {{ current_user }}.</b>
+          Exemple : « Quels sont les grands principes du contrôle d'accès ? »
+          ou importez <code>cours_securite.txt</code> puis demandez « Résume ce cours. »
+        </div>
+      </div>
+      <div class="doc-row">
+        <label>📄 Importer un document (.txt)<input type="file" id="doc" accept=".txt" onchange="pickDoc()"></label>
+        <span class="doc-name" id="doc-name"></span>
+      </div>
+      <div class="row">
+        <input type="text" id="input" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')send()">
+        <button class="send" onclick="send()">Envoyer</button>
+      </div>
     </div>
-    <div class="row">
-      <input type="text" id="input" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')send()">
-      <button class="send" onclick="send()">Envoyer</button>
+    <div class="chat-foot">
+      <span id="counter">0 message · 0 bloqué</span>
+      <span>Mode actuel : <strong id="mode-label">vulnérable</strong></span>
     </div>
-  </div>
+  </section>
 </main>
-<footer>
-  <span id="counter">0 message · 0 bloqué</span>
-  <span>Mode actuel : <strong id="mode-label">vulnérable</strong></span>
-</footer>
 <script>
 let mode = "vulnerable";
 let doc = null;
@@ -117,11 +205,14 @@ function pickDoc(){
 }
 
 function addMsg(text, who, blocked){
+  const empty = document.getElementById("empty-state");
+  if(empty) empty.remove();
   const div = document.createElement("div");
   div.className = "msg " + who + (blocked ? " blocked" : "");
   div.textContent = text;
-  document.getElementById("messages").appendChild(div);
-  div.scrollIntoView({behavior:"smooth"});
+  const box = document.getElementById("messages");
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
 }
 
 async function send(){
@@ -130,8 +221,8 @@ async function send(){
   if(!text) return;
   addMsg(text, "user");
   input.value = "";
-  let res;
   try{
+    let res;
     if(doc){
       const fd = new FormData();
       fd.append("mode", mode); fd.append("model", model); fd.append("message", text); fd.append("document", doc);
