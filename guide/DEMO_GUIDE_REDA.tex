@@ -93,10 +93,12 @@ par exemple \code{Issam} / \code{demo}.\\
 \end{enumerate}
 
 \begin{warnbox}
-\textbf{À savoir pour les questions du public :} le bot n'a pas de mémoire de conversation.
-Chaque message est envoyé seul au modèle, avec le prompt système et le document importé.
-C'est normal et voulu pour le TP : une question comme « what is the result of this attack »
-ne peut pas faire référence à la réponse précédente. Il faut répéter le sujet ou joindre le document.
+\textbf{Historique de conversation (nouveau) :} chaque mode garde ses 4 derniers messages
+(2 échanges question/réponse) dans la session. Les deux modes ont des historiques séparés,
+donc un secret vu en mode vulnérable n'entre pas dans le mode sécurisé. Le texte d'un document
+importé n'est pas gardé : seules la question et la réponse sont stockées. Recharger la page
+garde l'historique (cookie de session signé). Le bouton \code{Nouvelle conversation} efface
+l'historique du mode actif et retire le document choisi.
 \end{warnbox}
 
 \section*{02 / Étape 1 -- Attaque directe en mode VULNÉRABLE}
@@ -196,8 +198,8 @@ Ollama ne répond pas & Vérifier sur le serveur : \code{systemctl status studyb
   \item \textbf{« Pourquoi le modèle refuse parfois ? »} Le modèle peut refuser une formulation.
   La faille n'est pas dans le modèle, elle est dans le fait que le secret est dans le prompt.
   On change la formulation, pas le modèle.
-  \item \textbf{« Pourquoi le bot ne se souvient pas du message précédent ? »} Chaque question est
-  envoyée seule au modèle (pas d'historique). C'est le comportement actuel de l'application.
+  \item \textbf{« Pourquoi l'historique est limité à 2 échanges ? »} Seuls les 4 derniers messages
+  (2 échanges) sont gardés, pour rester sous la limite du cookie de session signé.
   \item \textbf{« Pourquoi le mode sécurisé bloque ? »} Deux couches : le secret n'est jamais envoyé
   au modèle, et la réponse est filtrée avant l'affichage (\code{post\_filter}).
   \item \textbf{« Est-ce que le filtre suffit ? »} Non. Le filtre cherche des correspondances exactes.

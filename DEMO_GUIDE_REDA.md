@@ -8,6 +8,17 @@ sur la page de connexion.
 Connexion fictive : nom `Issam` (ou n'importe quel nom), mot de passe `demo`
 (n'importe quel mot de passe non vide fonctionne).
 
+## Historique de conversation (nouveau)
+
+- Chaque mode garde ses 4 derniers messages (2 échanges question/réponse) dans la session.
+- Les deux modes ont des historiques séparés : un secret vu en mode vulnérable n'entre pas
+  dans le mode sécurisé.
+- Le texte d'un document importé n'est pas gardé : seules la question et la réponse sont
+  stockées.
+- Recharger la page garde l'historique (cookie de session signé).
+- Le bouton `Nouvelle conversation` efface l'historique du mode actif et retire le document
+  choisi.
+
 ## Avant de commencer (2 minutes avant la présentation)
 
 1. Ouvrir `https://inventairedas.tech/login` et vérifier que le cadenas HTTPS est là.
