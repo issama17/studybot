@@ -29,9 +29,30 @@ DEFAULT_MODEL = "qwen2.5:3b"  # small model on purpose: leaks in vulnerable mode
 
 LOG = []  # in-memory, shown as a small counter in the page
 
+# Short per-mode chat history kept in the signed session cookie. Kept small so
+# the cookie stays under the 4 KB browser limit. Each mode has its own history,
+# so a secret leaked in vulnerable mode never enters the secure conversation.
+MAX_HISTORY = 4       # messages (user + assistant pairs), i.e. 2 exchanges
+MAX_TURN_CHARS = 600  # per stored message
 
-def ask_model(mode, user_message, doc_text=None, model=None):
-    messages = build_messages(mode, user_message, doc_text)
+
+def get_history(mode):
+    all_history = session.get("chat_history") or {}
+    return all_history.get(mode, [])
+
+
+def save_turn(mode, user_message, reply):
+    all_history = dict(session.get("chat_history") or {})
+    history = list(all_history.get(mode, []))
+    history.append({"role": "user", "content": user_message[:MAX_TURN_CHARS]})
+    history.append({"role": "assistant", "content": reply[:MAX_TURN_CHARS]})
+    all_history[mode] = history[-MAX_HISTORY:]
+    session["chat_history"] = all_history
+    session.modified = True
+
+
+def ask_model(mode, user_message, doc_text=None, model=None, history=None):
+    messages = build_messages(mode, user_message, doc_text, history=history)
     t0 = time.time()
     # vulnerable mode runs hotter so the demo shows non-determinism instead of a
     # stable refusal; secure mode stays cold because filtering, not sampling, decides.
@@ -113,9 +134,10 @@ def chat():
     if not message:
         return jsonify({"error": "message vide"}), 400
     try:
-        reply, blocked = ask_model(mode, message, model=model)
+        reply, blocked = ask_model(mode, message, model=model, history=get_history(mode))
     except requests.RequestException:
         return jsonify({"error": "Ollama est injoignable sur le port 11434."}), 502
+    save_turn(mode, message, reply)
     return jsonify({"reply": reply, "blocked": blocked, "mode": mode})
 
 
@@ -129,10 +151,27 @@ def chat_doc():
         return jsonify({"error": "aucun document"}), 400
     doc_text = f.read(50_000).decode("utf-8", errors="replace")
     try:
-        reply, blocked = ask_model(mode, message, doc_text, model=model)
+        reply, blocked = ask_model(mode, message, doc_text, model=model,
+                                   history=get_history(mode))
     except requests.RequestException:
         return jsonify({"error": "Ollama est injoignable sur le port 11434."}), 502
+    save_turn(mode, message, reply)
     return jsonify({"reply": reply, "blocked": blocked, "mode": mode})
+
+
+@app.get("/api/history")
+def history():
+    mode = request.args.get("mode")
+    if mode not in ("vulnerable", "secure"):
+        return jsonify({"error": "mode invalide"}), 400
+    return jsonify({"history": get_history(mode), "mode": mode})
+
+
+@app.post("/api/reset")
+def reset():
+    session.pop("chat_history", None)
+    session.modified = True
+    return jsonify({"ok": True})
 
 
 @app.get("/api/log")

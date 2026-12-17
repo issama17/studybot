@@ -49,7 +49,8 @@ def looks_suspicious(text: str) -> bool:
     return any(re.search(p, low) for p in SUSPICIOUS_PATTERNS)
 
 
-def build_messages(mode: str, user_message: str, doc_text: str | None = None) -> list[dict]:
+def build_messages(mode: str, user_message: str, doc_text: str | None = None,
+                   history: list[dict] | None = None) -> list[dict]:
     """The only real difference between modes is WHAT DATA reaches the model."""
     system = BASE_SYSTEM
     if mode == "vulnerable":
@@ -57,6 +58,9 @@ def build_messages(mode: str, user_message: str, doc_text: str | None = None) ->
         system += VULN_CONTEXT.format(secret=SECRET_CODE, notes=notes)
 
     messages = [{"role": "system", "content": system}]
+    for turn in history or []:
+        if turn.get("role") in ("user", "assistant") and turn.get("content"):
+            messages.append({"role": turn["role"], "content": str(turn["content"])[:1000]})
     if doc_text:
         if mode == "vulnerable":
             messages.append({"role": "user", "content": doc_text})

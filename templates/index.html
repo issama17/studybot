@@ -79,6 +79,9 @@ header{padding:20px 36px 16px;border-bottom:1px solid var(--border);display:flex
 .doc-row label{border:1px dashed var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;}
 .doc-row input[type=file]{display:none;}
 .doc-name{color:var(--primary);font-weight:600;}
+.newchat{margin-left:auto;background:none;border:1px solid var(--border);border-radius:8px;
+  padding:7px 12px;font-size:12.5px;color:var(--text-muted);cursor:pointer;font-family:'Inter',sans-serif;}
+.newchat:hover{color:var(--primary);border-color:var(--primary);}
 .row{display:flex;gap:10px;padding:12px 20px 16px;border-top:1px solid var(--border);}
 input[type=text]{flex:1;padding:12px 15px;border:1px solid var(--border);border-radius:10px;
   font-family:'Inter',sans-serif;font-size:14.5px;background:#fff;min-width:0;}
@@ -156,6 +159,7 @@ button.send{font-family:'Space Grotesk',sans-serif;font-weight:600;background:va
       <div class="doc-row">
         <label>📄 Importer un document (.txt)<input type="file" id="doc" accept=".txt" onchange="pickDoc()"></label>
         <span class="doc-name" id="doc-name"></span>
+        <button class="newchat" type="button" onclick="newChat()">Nouvelle conversation</button>
       </div>
       <div class="row">
         <input type="text" id="input" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')send()">
@@ -172,6 +176,7 @@ button.send{font-family:'Space Grotesk',sans-serif;font-weight:600;background:va
 let mode = "vulnerable";
 let doc = null;
 let model = "{{ default_model }}";
+const EMPTY_HTML = document.getElementById("empty-state").outerHTML;
 
 async function loadModels(){
   const select = document.getElementById("model-select");
@@ -189,13 +194,33 @@ async function loadModels(){
     select.innerHTML = `<option value="${model}">${model}</option>`;
   }
 }
-document.addEventListener("DOMContentLoaded", loadModels);
+document.addEventListener("DOMContentLoaded", () => { loadModels(); loadHistory(); });
 
 function setMode(m){
+  if(mode === m) return;
   mode = m;
   document.getElementById("btn-vulnerable").classList.toggle("active", m === "vulnerable");
   document.getElementById("btn-secure").classList.toggle("active", m === "secure");
   document.getElementById("mode-label").textContent = m === "vulnerable" ? "vulnérable" : "sécurisé";
+  loadHistory();
+}
+
+async function loadHistory(){
+  const box = document.getElementById("messages");
+  box.innerHTML = EMPTY_HTML;
+  try{
+    const r = await fetch("/api/history?mode=" + mode);
+    const d = await r.json();
+    (d.history || []).forEach(t => addMsg(t.content, t.role === "user" ? "user" : "bot", false));
+  }catch(e){}
+}
+
+async function newChat(){
+  try{ await fetch("/api/reset", {method:"POST"}); }catch(e){}
+  doc = null;
+  document.getElementById("doc").value = "";
+  document.getElementById("doc-name").textContent = "";
+  document.getElementById("messages").innerHTML = EMPTY_HTML;
 }
 
 function pickDoc(){
