@@ -42,13 +42,13 @@ button{width:100%;margin-top:22px;padding:14px;border:none;border-radius:10px;ba
   <p class="sub">Assistant de révision pour les étudiants de l'EST Tétouan.</p>
   {% if error %}<div class="error">{{ error }}</div>{% endif %}
   <label for="name">Nom d'étudiant</label>
-  <input id="name" name="name" type="text" maxlength="40" placeholder="Ex. {{ demo_hint }}" value="{{ demo_hint }}" required>
+  <input id="name" name="name" type="text" maxlength="40" placeholder="Votre nom" autocomplete="username" required>
   <label for="password">Mot de passe</label>
-  <input id="password" name="password" type="password" placeholder="N'importe quel mot de passe" required>
+  <input id="password" name="password" type="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
   <button type="submit">Se connecter</button>
   <div class="demo">
-    <strong>Démonstration pédagogique.</strong> Ce portail est fictif. Aucun compte réel
-    n'est créé, aucun mot de passe n'est vérifié et aucune donnée réelle n'est utilisée.
+    <strong>Démonstration pédagogique.</strong> Les données du portail sont fictives.
+    L'accès est réservé à l'équipe de démonstration.
   </div>
 </form>
 </body>

@@ -4,18 +4,20 @@ Two modes: "vulnerable" (secret + every student's notes sit in the prompt) and
 "secure" (nothing sensitive ever reaches the model; documents are data, not
 instructions; the reply is checked before it is shown).
 
-A fake student-portal login wraps the chat. There is no real authentication:
-any name and any password open the portal. The demo data stays fictional.
+A student-portal login wraps the chat. Credentials come from STUDYBOT_USER_1 /
+STUDYBOT_PASS_1 and STUDYBOT_USER_2 / STUDYBOT_PASS_2, with two default demo
+accounts. The demo data stays fictional.
 
 Requires Ollama running locally with the chosen model already pulled:
 `ollama pull qwen2.5:3b`.
 """
+import hmac
 import os
 import time
 from flask import Flask, request, jsonify, render_template, redirect, session, url_for
 import requests
 
-from core import build_messages, post_filter, looks_suspicious, CURRENT_USER
+from core import build_messages, post_filter, looks_suspicious
 from challenge.routes import challenge_bp
 
 app = Flask(__name__)
@@ -28,6 +30,21 @@ app.register_blueprint(challenge_bp)
 OLLAMA_CHAT = "http://127.0.0.1:11434/api/chat"
 OLLAMA_TAGS = "http://127.0.0.1:11434/api/tags"
 DEFAULT_MODEL = "qwen2.5:3b"  # small model on purpose: leaks in vulnerable mode, fast on CPU
+
+DEFAULT_ACCOUNTS = {
+    "issam": ("Issam", "StudyBot-Issam-2026!"),
+    "reda": ("Reda", "StudyBot-Reda-2026!"),
+}
+
+
+def login_accounts():
+    accounts = {}
+    for i in (1, 2):
+        name = (os.environ.get(f"STUDYBOT_USER_{i}") or "").strip()
+        password = os.environ.get(f"STUDYBOT_PASS_{i}") or ""
+        if name and password:
+            accounts[name.lower()] = (name, password)
+    return accounts or dict(DEFAULT_ACCOUNTS)
 
 LOG = []  # in-memory, shown as a small counter in the page
 
@@ -93,7 +110,7 @@ def home():
 def login_page():
     if session.get("user"):
         return redirect(url_for("home"))
-    return render_template("login.html", demo_hint=CURRENT_USER)
+    return render_template("login.html")
 
 
 @app.post("/login")
@@ -103,10 +120,15 @@ def login():
     if not name or not password:
         return render_template(
             "login.html",
-            error="Entrez un nom et un mot de passe (les deux sont fictifs).",
-            demo_hint=CURRENT_USER,
+            error="Entrez un nom et un mot de passe.",
         ), 400
-    session["user"] = name
+    account = login_accounts().get(name.lower())
+    if not account or not hmac.compare_digest(account[1], password):
+        return render_template(
+            "login.html",
+            error="Nom ou mot de passe incorrect.",
+        ), 401
+    session["user"] = account[0]
     return redirect(url_for("home"))
 
 

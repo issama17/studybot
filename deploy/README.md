@@ -42,6 +42,10 @@ Create the session secret file:
 ```bash
 sudo tee /etc/studybot.env > /dev/null <<'EOF'
 STUDYBOT_SECRET=change-me-to-a-long-random-string
+STUDYBOT_USER_1=Issam
+STUDYBOT_PASS_1=StudyBot-Issam-2026!
+STUDYBOT_USER_2=Reda
+STUDYBOT_PASS_2=StudyBot-Reda-2026!
 EOF
 sudo chmod 600 /etc/studybot.env
 ```
@@ -113,8 +117,9 @@ sudo systemctl restart studybot
 
 ## Notes
 
-- The login is fake by design: any name and password open the portal, and the
-  student/course data is fictional. Keep the "Démonstration pédagogique" banner.
+- The login checks the account list from `/etc/studybot.env` (or the two default
+  demo accounts `Issam` and `Reda`). The student/course data is fictional. Keep the
+  "Démonstration pédagogique" banner.
 - The app runs with 2 gunicorn workers. The in-memory message counter (`LOG`) is
   per worker, so the counter can show slightly different numbers on refresh.
   This is fine for a demo. For an exact counter, use 1 worker or move it to a file.

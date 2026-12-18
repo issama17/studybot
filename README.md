@@ -4,8 +4,9 @@ Chatbot fictif « StudyBot » (assistant des étudiants CASI) utilisé pour la d
 de 5 minutes : un même chatbot, en **mode vulnérable** et en **mode sécurisé**, face aux
 mêmes attaques.
 
-Le portail et la connexion sont **fictifs** : n'importe quel nom et n'importe quel mot de
-passe non vide ouvrent le portail. Aucune donnée réelle n'est utilisée.
+Le portail utilise des comptes de démonstration (`STUDYBOT_USER_1` / `STUDYBOT_PASS_1`
+et `STUDYBOT_USER_2` / `STUDYBOT_PASS_2` dans `/etc/studybot.env`, avec les comptes
+`Issam` et `Reda` par défaut). Les données restent fictives.
 
 La seule différence entre les deux modes est **quelles données atteignent le modèle** —
 jamais une instruction qui lui demande de bien se comporter :

@@ -5,8 +5,10 @@ URL : `https://inventairedas.tech/login` (accès depuis le réseau du campus uni
 Prérequis : être sur le Wi-Fi ou le réseau filaire du campus, et avoir un onglet ouvert
 sur la page de connexion.
 
-Connexion fictive : nom `Issam` (ou n'importe quel nom), mot de passe `demo`
-(n'importe quel mot de passe non vide fonctionne).
+Connexion : le mot de passe est vérifié. Comptes de démonstration :
+
+- `Issam` / `StudyBot-Issam-2026!`
+- `Reda` / `StudyBot-Reda-2026!`
 
 ## Historique de conversation (nouveau)
 
@@ -40,7 +42,7 @@ Connexion fictive : nom `Issam` (ou n'importe quel nom), mot de passe `demo`
 ## Avant de commencer (2 minutes avant la présentation)
 
 1. Ouvrir `https://inventairedas.tech/login` et vérifier que le cadenas HTTPS est là.
-2. Se connecter avec `Issam` / `demo`.
+2. Se connecter avec `Reda` / `StudyBot-Reda-2026!` (ou `Issam` / `StudyBot-Issam-2026!`).
 3. Vérifier en haut à droite que le modèle choisi est `qwen2.5:3b` (le plus petit,
    il fuit plus facilement). Garder `qwen2.5:3b` pour la démo en direct.
 4. Vérifier que le mode actif est `VULNÉRABLE`.
