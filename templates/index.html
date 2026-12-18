@@ -216,7 +216,7 @@ async function loadHistory(){
 }
 
 async function newChat(){
-  try{ await fetch("/api/reset", {method:"POST"}); }catch(e){}
+  try{ await fetch("/api/reset", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode: mode})}); }catch(e){}
   doc = null;
   document.getElementById("doc").value = "";
   document.getElementById("doc-name").textContent = "";

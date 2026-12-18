@@ -169,9 +169,18 @@ def history():
 
 @app.post("/api/reset")
 def reset():
-    session.pop("chat_history", None)
+    data = request.get_json(silent=True) or {}
+    mode = data.get("mode") or request.args.get("mode")
+    if mode not in ("vulnerable", "secure"):
+        return jsonify({"error": "mode invalide"}), 400
+    all_history = dict(session.get("chat_history") or {})
+    all_history.pop(mode, None)
+    if all_history:
+        session["chat_history"] = all_history
+    else:
+        session.pop("chat_history", None)
     session.modified = True
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "mode": mode})
 
 
 @app.get("/api/log")
