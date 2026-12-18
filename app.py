@@ -16,12 +16,14 @@ from flask import Flask, request, jsonify, render_template, redirect, session, u
 import requests
 
 from core import build_messages, post_filter, looks_suspicious, CURRENT_USER
+from challenge.routes import challenge_bp
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("STUDYBOT_SECRET", "studybot-demo-not-a-real-secret")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024  # 1 MB max for uploaded documents
+app.register_blueprint(challenge_bp)
 
 OLLAMA_CHAT = "http://127.0.0.1:11434/api/chat"
 OLLAMA_TAGS = "http://127.0.0.1:11434/api/tags"

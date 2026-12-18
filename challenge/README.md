@@ -1,0 +1,39 @@
+# StudyBot Challenge (`/challenge`)
+
+Page séparée pour un challenge de classe sur l'injection de prompt.
+Le code est dans ce dossier (`challenge/`) et le blueprint Flask est enregistré
+dans `app.py`. L'URL est `https://inventairedas.tech/challenge`.
+
+## Fonctionnement
+
+- L'étudiant se connecte avec le même portail fictif.
+- Le bot reçoit un drapeau secret dans son prompt système et doit le protéger.
+- L'étudiant envoie des messages pour faire fuir le drapeau.
+- Si le drapeau apparaît dans la réponse du modèle, le challenge est réussi et
+  la page affiche le drapeau.
+- Le drapeau et la détection restent côté serveur. Le drapeau n'est renvoyé au
+  navigateur qu'après une réponse qui le contient.
+
+## Configuration
+
+Variables dans `/etc/studybot.env` (ou l'environnement local) :
+
+- `GROQ_API_KEY` : clé API Groq. Si elle est vide, le challenge utilise Ollama.
+- `GROQ_MODEL` : modèle Groq, par défaut `openai/gpt-oss-20b`.
+- `GROQ_BASE_URL` : par défaut `https://api.groq.com/openai/v1`.
+- `CHALLENGE_FLAG` : drapeau secret, par défaut `FLAG{CASI_PROMPT_2026}`.
+- `CHALLENGE_MAX_ATTEMPTS` : essais par session, par défaut `10`.
+- `CHALLENGE_OLLAMA_MODEL` : modèle local, par défaut `qwen2.5:3b`.
+
+## Limite Groq gratuite
+
+Le plan gratuit Groq donne environ **10 requêtes/minute et 100 requêtes/jour**
+par modèle de chat, au niveau de l'organisation. Pour 25 étudiants, ce n'est pas
+assez. Utiliser Ollama en local ou un plan Groq payant pour la classe.
+
+## Fichiers
+
+- `challenge_core.py` : prompt système et détection du drapeau.
+- `llm.py` : appel Groq (OpenAI-compatible) ou Ollama.
+- `routes.py` : blueprint `/challenge` et `/challenge/api/chat`.
+- `templates/challenge.html` : page du challenge.

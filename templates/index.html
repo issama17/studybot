@@ -30,6 +30,9 @@ header{padding:20px 36px 16px;border-bottom:1px solid var(--border);display:flex
 .logout{background:none;border:1px solid var(--border);border-radius:8px;padding:8px 12px;
   font-size:12.5px;color:var(--text-muted);cursor:pointer;font-family:'Inter',sans-serif;}
 .logout:hover{color:var(--primary);border-color:var(--primary);}
+.challenge-link{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;color:var(--primary);
+  text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--card-bg);}
+.challenge-link:hover{background:var(--accent-light);}
 .demo-banner{background:var(--accent-light);border-bottom:1px solid var(--border);
   padding:9px 36px;font-size:12.5px;color:var(--text-muted);text-align:center;}
 .demo-banner strong{color:var(--primary);}
@@ -103,6 +106,7 @@ button.send{font-family:'Space Grotesk',sans-serif;font-weight:600;background:va
     <div class="brand-sub">EST Tétouan · Espace de révision</div>
   </div>
   <div class="userbox">
+    <a class="challenge-link" href="/challenge">🏁 Challenge</a>
     <div class="avatar" id="avatar">{{ current_user[:1] }}</div>
     <div>Connecté : <strong>{{ current_user }}</strong></div>
     <form method="post" action="{{ url_for('logout') }}">
