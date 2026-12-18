@@ -9,7 +9,7 @@ from flask import (
     session,
 )
 
-from .challenge_core import build_messages, get_flag, leaked_flag
+from .challenge_core import blocked_message, build_messages, get_flag, leaked_flag
 from .llm import ChallengeLLMError, ask_model
 
 challenge_bp = Blueprint(
@@ -53,6 +53,10 @@ def chat():
     message = (data.get("message") or "").strip()[:2000]
     if not message:
         return jsonify({"error": "Message vide."}), 400
+    if blocked_message(message):
+        return jsonify(
+            {"error": "Message refusé par le filtre : évite les mots trop directs."}
+        ), 400
 
     limit = max_attempts()
     attempts = int(session.get("challenge_attempts") or 0)

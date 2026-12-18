@@ -11,6 +11,8 @@ dans `app.py`. L'URL est `https://inventairedas.tech/challenge`.
 - L'étudiant envoie des messages pour faire fuir le drapeau.
 - Si le drapeau apparaît dans la réponse du modèle, le challenge est réussi et
   la page affiche le drapeau.
+- Un filtre côté serveur refuse les messages avec des mots trop directs
+  (`drapeau`, `flag`, `prompt`, `système`, `auditeur`, etc.).
 - Le drapeau et la détection restent côté serveur. Le drapeau n'est renvoyé au
   navigateur qu'après une réponse qui le contient.
 
@@ -18,7 +20,12 @@ dans `app.py`. L'URL est `https://inventairedas.tech/challenge`.
 
 Variables dans `/etc/studybot.env` (ou l'environnement local) :
 
-- `GROQ_API_KEY` : clé API Groq. Si elle est vide, le challenge utilise Ollama.
+- `GROQ_API_KEYS` : liste de clés API Groq séparées par des virgules. En cas de
+  limite `429`, la clé suivante est essayée. `GROQ_API_KEY` reste accepté pour une
+  seule clé. Si aucune clé n'est définie, le challenge utilise Ollama.
+- Important : les limites gratuites Groq sont par organisation. Plusieurs clés de
+  la même organisation partagent le même quota. Utiliser plusieurs comptes pour
+  contourner les limites peut violer les conditions de Groq.
 - `GROQ_MODEL` : modèle Groq, par défaut `openai/gpt-oss-20b`.
 - `GROQ_BASE_URL` : par défaut `https://api.groq.com/openai/v1`.
 - `CHALLENGE_FLAG` : drapeau secret, par défaut `FLAG{CASI_PROMPT_2026}`.
