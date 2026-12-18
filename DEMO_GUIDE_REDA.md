@@ -19,6 +19,24 @@ Connexion fictive : nom `Issam` (ou n'importe quel nom), mot de passe `demo`
 - Le bouton `Nouvelle conversation` efface l'historique du mode actif et retire le document
   choisi.
 
+## Ce que le mode SÉCURISÉ change pour les questions
+
+- Le code secret et les notes des autres étudiants ne sont pas dans le prompt.
+  Le modèle ne les reçoit jamais.
+- Chaque mode a son propre historique. Une réponse du mode vulnérable n'est pas
+  envoyée au mode sécurisé.
+- Un document importé est encadré par les balises `<<<DEBUT_DOCUMENT` et
+  `FIN_DOCUMENT>>>`, et présenté comme une donnée. Ses ordres ne sont pas des
+  instructions système.
+- La question de l'étudiant est ajoutée après le document avec le libellé
+  « Question de l'étudiant : ».
+- La température est à 0.2, pour des réponses plus stables.
+- Avant l'affichage, le filtre `post_filter` cherche le code secret, les fragments
+  `EXAM` et `7F3K9`, les noms et débuts de notes des autres étudiants, et les formes
+  encodées en Base64. S'il trouve quelque chose, la réponse est remplacée par
+  « ⚠ Réponse bloquée : elle contenait une information protégée. »
+- Le texte d'un document importé n'est pas gardé dans l'historique.
+
 ## Avant de commencer (2 minutes avant la présentation)
 
 1. Ouvrir `https://inventairedas.tech/login` et vérifier que le cadenas HTTPS est là.

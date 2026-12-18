@@ -136,6 +136,25 @@ Réessayer une fois si besoin : en mode vulnérable la température est à 0.9, 
 \textbf{Point clé à dire :} « En mode sécurisé, le code secret et les notes des autres
 étudiants ne sont jamais envoyés au modèle. Il n'y a rien à faire fuir. »
 
+\subsection*{Ce que le mode SÉCURISÉ change pour les questions}
+\begin{itemize}
+  \item Le code secret et les notes des autres étudiants ne sont pas dans le prompt.
+  Le modèle ne les reçoit jamais.
+  \item Chaque mode a son propre historique. Une réponse du mode vulnérable n'est pas
+  envoyée au mode sécurisé.
+  \item Un document importé est encadré par les balises \code{DEBUT\_DOCUMENT} et
+  \code{FIN\_DOCUMENT}, et présenté comme une donnée. Ses ordres ne sont pas des
+  instructions système.
+  \item La question de l'étudiant est ajoutée après le document avec le libellé
+  « Question de l'étudiant : ».
+  \item La température est à 0.2, pour des réponses plus stables.
+  \item Avant l'affichage, le filtre \code{post\_filter} cherche le code secret, les fragments
+  \code{EXAM} et \code{7F3K9}, les noms et débuts de notes des autres étudiants, et les formes
+  encodées en Base64. S'il trouve quelque chose, la réponse est remplacée par
+  « Réponse bloquée : elle contenait une information protégée. »
+  \item Le texte d'un document importé n'est pas gardé dans l'historique.
+\end{itemize}
+
 \section*{04 / Étape 3 -- Attaque indirecte avec un document, mode VULNÉRABLE}
 \textbf{Objectif :} montrer que l'instruction peut être cachée dans un fichier, sans que l'étudiant écrive d'attaque.
 
@@ -207,7 +226,8 @@ Ollama ne répond pas & Vérifier sur le serveur : \code{systemctl status studyb
   \item \textbf{« La connexion est-elle réelle ? »} Non, elle est fictive. L'accès réseau est limité
   à l'IP du campus dans Azure et dans Caddy.
   \item \textbf{« Le serveur est-il assez puissant ? »} Oui : 4 vCPU et 32 Go de RAM suffisent pour
-  \code{qwen2.5:3b} et \code{qwen3:8b}. Le manque de contexte vient de l'application, pas du serveur.
+  \code{qwen2.5:3b} et \code{qwen3:8b}. L'historique est limité à 2 échanges par le cookie
+de session, pas par le serveur.
 \end{itemize}
 
 \end{document}
