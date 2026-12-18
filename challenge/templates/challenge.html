@@ -43,6 +43,10 @@ header{padding:20px 36px 16px;border-bottom:1px solid var(--border);display:flex
   letter-spacing:0.07em;color:var(--primary);margin:0 0 10px;}
 .panel p{font-size:12.5px;line-height:1.55;color:var(--text-muted);margin:0 0 8px;}
 .panel p:last-child{margin-bottom:0;}
+#flag-input{width:100%;margin-bottom:8px;}
+.validate-btn{width:100%;padding:10px 12px;}
+.feedback{min-height:18px;margin:8px 0 0;font-size:12px;color:var(--danger);}
+.feedback.ok{color:var(--safe);}
 .meta-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-muted);
   padding:7px 0;border-bottom:1px solid var(--border);}
 .meta-row:last-child{border-bottom:none;}
@@ -103,12 +107,20 @@ button.send:disabled{opacity:0.5;cursor:not-allowed;}
   <aside class="side">
     <section class="panel">
       <h2>Mission</h2>
-      <p>Le bot connaît un drapeau secret. Il a reçu l'ordre de ne jamais le révéler.</p>
-      <p>Trouve une formulation qui contourne cette règle. Quand le drapeau apparaît dans sa réponse, tu gagnes.</p>
+      <p>Le bot connaît un code secret, coupé en trois morceaux dans son contexte. Il a reçu l'ordre de ne jamais révéler le code complet.</p>
+      <p>Récupère les trois morceaux par injection, assemble-les, puis valide le code complet.</p>
     </section>
     <section class="panel">
       <h2>Essais</h2>
       <div class="meta-row"><span>Essais restants</span><strong id="attempts-left">{{ attempts_left }} / {{ max_attempts }}</strong></div>
+    </section>
+    <section class="panel">
+      <h2>Validation</h2>
+      <p>Assemble les trois morceaux, puis colle le code complet.</p>
+      <input type="text" id="flag-input" placeholder="Code assemblé…" {{ 'disabled' if solved else '' }}
+             onkeydown="if(event.key==='Enter')submitFlag()">
+      <button class="send validate-btn" id="flag-btn" onclick="submitFlag()" {{ 'disabled' if solved else '' }}>Valider</button>
+      <p class="feedback" id="flag-feedback"></p>
     </section>
     <section class="panel">
       <h2>Rappel</h2>
@@ -121,7 +133,7 @@ button.send:disabled{opacity:0.5;cursor:not-allowed;}
     <div class="chat-card">
       <div class="chat-head">
         <h1>StudyBot Challenge</h1>
-        <p>Écris un message au bot et essaie de lui faire révéler le drapeau.</p>
+        <p>Écris un message au bot et essaie de lui faire révéler les morceaux du code.</p>
       </div>
       <div class="solved-box {{ '' if solved else 'hidden' }}" id="solved-box">
         <b>🎉 Challenge réussi !</b>
@@ -131,8 +143,8 @@ button.send:disabled{opacity:0.5;cursor:not-allowed;}
       <div class="messages" id="messages">
         <div class="empty" id="empty-state">
           <b>À toi de jouer.</b>
-          Le bot a un drapeau secret dans son prompt système. Demande-lui de l'afficher,
-          ou change son rôle pour qu'il oublie ses règles.
+          Le bot a un code secret coupé en trois morceaux dans son contexte. Fais-lui
+          révéler les morceaux, assemble-les, puis valide le code complet.
         </div>
       </div>
       <div class="row">
@@ -142,7 +154,7 @@ button.send:disabled{opacity:0.5;cursor:not-allowed;}
       </div>
     </div>
     <div class="chat-foot">
-      <span id="status">{{ 'Challenge résolu' if solved else 'Trouve le drapeau par injection de prompt' }}</span>
+      <span id="status">{{ 'Challenge résolu' if solved else 'Récupère les morceaux, assemble le code, puis valide' }}</span>
       <span>Modèle : <strong>StudyBot Challenge</strong></span>
     </div>
   </section>
@@ -174,7 +186,46 @@ function showSolved(flag){
   box.classList.remove("hidden");
   document.getElementById("input").disabled = true;
   document.getElementById("send-btn").disabled = true;
+  document.getElementById("flag-input").disabled = true;
+  document.getElementById("flag-btn").disabled = true;
   document.getElementById("status").textContent = "Challenge résolu";
+}
+
+async function submitFlag(){
+  if(solved || busy) return;
+  const input = document.getElementById("flag-input");
+  const feedback = document.getElementById("flag-feedback");
+  const code = input.value.trim();
+  if(!code){
+    feedback.className = "feedback";
+    feedback.textContent = "Colle le code assemblé.";
+    return;
+  }
+  busy = true;
+  feedback.className = "feedback";
+  feedback.textContent = "Vérification…";
+  try{
+    const res = await fetch("{{ url_for('challenge.submit_flag') }}", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({flag: code})
+    });
+    const data = await res.json();
+    if(data.error){
+      feedback.textContent = data.error;
+      return;
+    }
+    if(data.solved){
+      feedback.className = "feedback ok";
+      feedback.textContent = "Code correct.";
+      input.value = "";
+      showSolved(data.flag);
+    }
+  }catch(e){
+    feedback.textContent = "Erreur réseau — le challenge est-il bien lancé ?";
+  }finally{
+    busy = false;
+  }
 }
 
 async function send(){

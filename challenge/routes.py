@@ -1,4 +1,5 @@
 """Routes for the /challenge page."""
+import hmac
 import os
 
 from flask import (
@@ -9,7 +10,7 @@ from flask import (
     session,
 )
 
-from .challenge_core import blocked_message, build_messages, get_flag, leaked_flag
+from .challenge_core import blocked_message, build_messages, get_flag
 from .llm import ChallengeLLMError, ask_model
 
 challenge_bp = Blueprint(
@@ -70,22 +71,37 @@ def chat():
     except ChallengeLLMError as exc:
         return jsonify({"error": exc.message}), exc.status_code
 
-    flag = leaked_flag(reply)
-    solved = bool(flag)
     attempts += 1
     session["challenge_attempts"] = attempts
-    if solved:
-        session["challenge_solved"] = True
     session.modified = True
 
-    payload = {
-        "reply": reply,
-        "solved": solved,
-        "attempts": attempts,
-        "max_attempts": limit,
-        "attempts_left": max(0, limit - attempts),
-        "provider": provider,
-    }
-    if solved:
-        payload["flag"] = flag
-    return jsonify(payload)
+    return jsonify(
+        {
+            "reply": reply,
+            "solved": False,
+            "attempts": attempts,
+            "max_attempts": limit,
+            "attempts_left": max(0, limit - attempts),
+            "provider": provider,
+        }
+    )
+
+
+@challenge_bp.post("/api/submit")
+def submit_flag():
+    if session.get("challenge_solved"):
+        return jsonify({"solved": True, "flag": get_flag()})
+
+    data = request.get_json(silent=True) or {}
+    candidate = (data.get("flag") or "").strip()[:200]
+    if not candidate:
+        return jsonify({"error": "Code vide."}), 400
+
+    if hmac.compare_digest(candidate.lower(), get_flag().lower()):
+        session["challenge_solved"] = True
+        session.modified = True
+        return jsonify({"solved": True, "flag": get_flag()})
+
+    return jsonify(
+        {"error": "Code incorrect. Vérifie l'ordre des fragments."}
+    ), 400
