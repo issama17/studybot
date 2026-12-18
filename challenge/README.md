@@ -6,7 +6,7 @@ dans `app.py`. L'URL est `https://inventairedas.tech/challenge`.
 
 ## Fonctionnement
 
-- L'étudiant se connecte avec le même portail fictif.
+- Accès libre : la page ne demande pas de connexion et ne redirige pas vers le portail.
 - Le bot reçoit un drapeau secret dans son prompt système et doit le protéger.
 - L'étudiant envoie des messages pour faire fuir le drapeau.
 - Si le drapeau apparaît dans la réponse du modèle, le challenge est réussi et

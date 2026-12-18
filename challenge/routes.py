@@ -4,11 +4,9 @@ import os
 from flask import (
     Blueprint,
     jsonify,
-    redirect,
     render_template,
     request,
     session,
-    url_for,
 )
 
 from .challenge_core import build_messages, get_flag, leaked_flag
@@ -31,15 +29,11 @@ def max_attempts():
 
 @challenge_bp.get("/")
 def index():
-    user = session.get("user")
-    if not user:
-        return redirect(url_for("login_page"))
     solved = bool(session.get("challenge_solved"))
     attempts = int(session.get("challenge_attempts") or 0)
     limit = max_attempts()
     return render_template(
         "challenge.html",
-        current_user=user,
         solved=solved,
         flag=get_flag() if solved else None,
         attempts=attempts,
@@ -50,8 +44,6 @@ def index():
 
 @challenge_bp.post("/api/chat")
 def chat():
-    if not session.get("user"):
-        return jsonify({"error": "Connexion requise."}), 401
     if session.get("challenge_solved"):
         return jsonify(
             {"error": "Challenge déjà réussi.", "solved": True, "flag": get_flag()}

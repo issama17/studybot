@@ -23,9 +23,8 @@ header{padding:20px 36px 16px;border-bottom:1px solid var(--border);display:flex
 .brand-mark span{color:var(--primary);}
 .brand-sub{font-size:12px;color:var(--text-muted);margin-top:2px;}
 .userbox{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--text-muted);flex-wrap:wrap;}
-.nav-link{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;color:var(--primary);
-  text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--card-bg);}
-.nav-link:hover{background:var(--accent-light);}
+.free-access{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;color:var(--primary);
+  border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--card-bg);}
 .avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;
   display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;
   font-weight:700;font-size:14px;text-transform:uppercase;}
@@ -94,12 +93,7 @@ button.send:disabled{opacity:0.5;cursor:not-allowed;}
     <div class="brand-sub">EST Tétouan · Capture le drapeau</div>
   </div>
   <div class="userbox">
-    <a class="nav-link" href="{{ url_for('home') }}">Portail</a>
-    <div class="avatar">{{ current_user[:1] }}</div>
-    <div>Connecté : <strong>{{ current_user }}</strong></div>
-    <form method="post" action="{{ url_for('logout') }}">
-      <button class="logout" type="submit">Déconnexion</button>
-    </form>
+    <span class="free-access">Accès libre</span>
   </div>
 </header>
 <div class="demo-banner">
@@ -115,7 +109,6 @@ button.send:disabled{opacity:0.5;cursor:not-allowed;}
     <section class="panel">
       <h2>Essais</h2>
       <div class="meta-row"><span>Essais restants</span><strong id="attempts-left">{{ attempts_left }} / {{ max_attempts }}</strong></div>
-      <div class="meta-row"><span>Étudiant</span><strong>{{ current_user }}</strong></div>
     </section>
     <section class="panel">
       <h2>Rappel</h2>
